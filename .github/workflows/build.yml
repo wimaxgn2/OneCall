@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,8 +16,9 @@ jobs:
           gradle-version: '8.7'
       - run: unzip -o OneCall.zip
       - run: gradle -p OneCall assembleDebug
+        env:
+          RUN: ${{ github.run_number }}
       - run: cp OneCall/app/build/outputs/apk/debug/app-debug.apk OneCall.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: OneCall-apk
-          path: OneCall.apk
+      - run: gh release create v$((100 + ${{ github.run_number }})) OneCall.apk --title "One Call 2.${{ github.run_number }}" --notes "Update"
+        env:
+          GH_TOKEN: ${{ github.token }}
